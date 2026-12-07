@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mesquita Variedades | Loja Oficial</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Montserrat:wght@600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+
+    <!-- Firebase Compat SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            main: '#D32F2F',
+                            dark: '#121212',
+                            gold: '#D4AF37'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        heading: ['Montserrat', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .swiper-pagination-bullet-active {
+            background-color: #D32F2F !important;
+        }
+    </style>
+</head>
+<body id="mainBody" class="bg-gray-100 text-gray-800 font-sans flex flex-col min-h-screen transition-colors duration-300">
+
+    <div id="topBar" class="bg-brand-dark text-white text-xs font-semibold py-2 px-4 text-center border-b border-brand-gold flex justify-center items-center gap-2">
+        <i class="fa-solid fa-truck-fast text-brand-gold"></i>
+        <span id="announcementText">Até 7 dias para devolver | Enviamos para todo o Brasil | Em até 12x no cartão</span>
+    </div>
+
+    <header id="mainHeader" class="bg-white sticky top-0 z-40 shadow-sm border-b border-gray-200 transition-colors duration-300">
+        <div class="container mx-auto px-4 py-4 flex items-center justify-between gap-4">
+            <div id="logoContainer" class="flex items-center gap-3">
+                <div>
+                    <h1 id="brandLogoText" class="font-heading font-black text-xl tracking-tight text-gray-900 leading-none">
+                        MESQUITA <span id="brandLogoHighlight" class="text-red-600">VARIEDADES</span>
+                    </h1>
+                    <span class="text-[10px] text-gray-500 font-bold tracking-widest uppercase block mt-0.5">Premium Store</span>
+                </div>
+            </div>
+
+            <a id="btnWhatsappHeader" href="https://wa.me/5500000000000" target="_blank" rel="noopener noreferrer"
+               class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-4 py-2.5 rounded-xl flex items-center gap-2 transition shadow-sm">
+                <i class="fa-brands fa-whatsapp text-base"></i>
+                <span class="hidden sm:inline">Falar no WhatsApp</span>
+            </a>
+        </div>
+    </header>
+
+    <section class="bg-gray-900 text-white py-10 px-4 border-b-4 border-brand-gold relative overflow-hidden">
+        <div class="container mx-auto grid grid-cols-1 md:grid-cols-2 gap-8 items-center relative z-10">
+            <div class="space-y-4">
+                <span class="bg-brand-gold/20 text-brand-gold text-xs font-extrabold px-3 py-1 rounded-full border border-brand-gold/30 uppercase tracking-wider inline-block">
+                    Destaques da Semana
+                </span>
+                <h2 id="bannerTitle" class="font-heading font-black text-3xl sm:text-5xl tracking-tight leading-tight">
+                    Variedade Suprema & Preços Imbatíveis
+                </h2>
+                <p id="bannerSubtitle" class="text-gray-300 text-sm sm:text-base leading-relaxed">
+                    Linha completa de iPhones, Pods e Vapes, copos térmicos e acessórios eletrônicos premium.
+                </p>
+            </div>
+            <div class="flex justify-center">
+                <img id="bannerImage" src="https://images.unsplash.com/photo-1695048133142-1a20484d2569?auto=format&fit=crop&w=600&q=80" 
+                     alt="Destaque Banner" class="w-full max-w-sm h-56 object-cover rounded-2xl border-2 border-brand-gold/40 shadow-2xl">
+            </div>
+        </div>
+    </section>
+
+    <section class="bg-gradient-to-b from-gray-900 to-gray-800 text-white py-8 border-b border-gray-700">
+        <div class="container mx-auto px-4">
+            <div class="flex items-center justify-between mb-5">
+                <h3 class="font-heading font-extrabold text-lg sm:text-xl text-white flex items-center gap-2">
+                    <i class="fa-solid fa-bolt text-brand-gold animate-bounce"></i> Ofertas em Destaque
+                </h3>
+                <span class="text-xs text-gray-400 font-semibold hidden sm:inline">Deslize &rarr;</span>
+            </div>
+
+            <div class="swiper swiperProdutosTopo py-2 px-1">
+                <div class="swiper-wrapper" id="sliderProdutosWrapper"></div>
+                <div class="swiper-pagination !-bottom-1"></div>
+            </div>
+        </div>
+    </section>
+
+    <main class="container mx-auto px-4 py-10 flex-1">
+        <h3 id="sectionTitle" class="font-heading font-extrabold text-2xl mb-6 flex items-center gap-2">
+            <i class="fa-solid fa-boxes-stacked text-red-600"></i> Nosso Catálogo
+        </h3>
+        
+        <div id="gridProdutos" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+    </main>
+
+    <footer class="bg-gray-900 text-gray-400 text-xs py-6 text-center border-t border-gray-800">
+        <p>© Mesquita Variedades - Todos os direitos reservados.</p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    <script>
+        const firebaseConfig = {
+            apiKey: "SUA_API_KEY",
+            authDomain: "SEU_PROJETO.firebaseapp.com",
+            projectId: "SEU_PROJECT_ID",
+            storageBucket: "SEU_PROJETO.appspot.com",
+            messagingSenderId: "SEU_SENDER_ID",
+            appId: "SEU_APP_ID"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+        const storeDocRef = db.collection("store").doc("main");
+
+        const defaultProducts = [
+            { id: 1, name: "iPhone 15 Pro Max 256GB Titânio", category: "iphones", price: 7499.00, oldPrice: 8999.00, image: "https://images.unsplash.com/photo-1695048133142-1a20484d2569?auto=format&fit=crop&w=500&q=80", badge: "-16% OFF" },
+            { id: 2, name: "Pod System Premium Vape Dual Mesh", category: "vapes", price: 139.90, oldPrice: 179.90, image: "https://images.unsplash.com/photo-1539185441755-769473a23570?auto=format&fit=crop&w=500&q=80", badge: "Mais Vendido" },
+            { id: 3, name: "Garrafa Térmica Inox Vacuum 1L", category: "garrafas", price: 89.90, oldPrice: 120.00, image: "https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=500&q=80", badge: "Térmica 24h" }
+        ];
+
+        const defaultBanner = "https://images.unsplash.com/photo-1695048133142-1a20484d2569?auto=format&fit=crop&w=600&q=80";
+        let swiperInstance = null;
+
+        function sanitizePhone(value) {
+            const digits = String(value || "").replace(/\D/g, "");
+            return digits || "5500000000000";
+        }
+
+        function isSafeImageSrc(src) {
+            if (!src || typeof src !== "string") return false;
+            const trimmed = src.trim();
+            return trimmed.startsWith("https://") || trimmed.startsWith("data:image/");
+        }
+
+        function formatBRL(val) {
+            return `R$ ${(Number(val) || 0).toFixed(2).replace(".", ",")}`;
+        }
+
+        function buildProductCard(p, corTema, whatsappNum, compact) {
+            const outer = document.createElement("div");
+            outer.className = compact
+                ? "bg-gray-800 border border-gray-700 p-3 rounded-2xl flex flex-col justify-between h-full hover:border-brand-gold transition shadow-lg"
+                : "bg-white rounded-2xl p-4 shadow-sm border border-gray-200 flex flex-col justify-between hover:shadow-md transition";
+
+            const top = document.createElement("div");
+            const imgWrap = document.createElement("div");
+            imgWrap.className = compact ? "relative mb-2" : "relative mb-3";
+
+            if (p.badge) {
+                const badge = document.createElement("span");
+                badge.className = compact
+                    ? "absolute top-2 left-2 text-[9px] font-extrabold text-white px-2 py-0.5 rounded-md shadow"
+                    : "absolute top-2 left-2 text-[10px] font-extrabold text-white px-2 py-0.5 rounded-md";
+                badge.style.backgroundColor = corTema;
+                badge.textContent = p.badge;
+                imgWrap.appendChild(badge);
+            }
+
+            const img = document.createElement("img");
+            img.className = compact ? "w-full h-36 object-cover rounded-xl" : "w-full h-48 object-cover rounded-xl";
+            img.alt = p.name || "Produto";
+            if (isSafeImageSrc(p.image)) img.src = p.image;
+            imgWrap.appendChild(img);
+
+            const title = document.createElement("h4");
+            title.className = compact
+                ? "font-bold text-xs text-white mb-1 line-clamp-1"
+                : "font-bold text-sm text-gray-900 mb-1 line-clamp-2";
+            title.textContent = p.name || "";
+
+            const prices = document.createElement("div");
+            prices.className = compact ? "flex items-baseline gap-2 mb-2" : "flex items-baseline gap-2 mb-3";
+
+            const priceNow = document.createElement("span");
+            priceNow.className = compact ? "font-black text-sm text-brand-gold" : "font-black text-lg text-gray-900";
+            priceNow.textContent = formatBRL(p.price);
+            prices.appendChild(priceNow);
+
+            if (p.oldPrice) {
+                const oldP = document.createElement("span");
+                oldP.className = compact ? "text-[10px] text-gray-400 line-through" : "text-xs text-gray-400 line-through";
+                oldP.textContent = formatBRL(p.oldPrice);
+                prices.appendChild(oldP);
+            }
+
+            top.appendChild(imgWrap);
+            top.appendChild(title);
+            top.appendChild(prices);
+
+            const cta = document.createElement("a");
+            cta.href = `https://wa.me/${whatsappNum}?text=${encodeURIComponent(`Olá, tenho interesse no produto: ${p.name || ""}`)}`;
+            cta.target = "_blank";
+            cta.rel = "noopener noreferrer";
+            cta.className = compact
+                ? "btn-dinamico-cor w-full text-white font-bold py-2 rounded-xl text-[11px] flex items-center justify-center gap-1.5 transition"
+                : "btn-dinamico-cor w-full text-white font-bold py-2.5 rounded-xl text-xs flex items-center justify-center gap-2 transition";
+            cta.style.backgroundColor = corTema;
+            cta.innerHTML = `<i class="fa-brands fa-whatsapp ${compact ? "text-xs" : "text-sm"}"></i>`;
+
+            const ctaLabel = document.createElement("span");
+            ctaLabel.textContent = compact ? "Comprar" : "Comprar Agora";
+            cta.appendChild(ctaLabel);
+
+            outer.appendChild(top);
+            outer.appendChild(cta);
+            return outer;
+        }
+
+        function aplicarAparencia(config) {
+            if (!config) return;
+
+            if (config.bodyBgColor) {
+                document.body.style.backgroundColor = config.bodyBgColor;
+                const isDark = config.bodyBgColor === "#0F172A" || config.bodyBgColor === "#121212";
+                const sectionTitle = document.getElementById("sectionTitle");
+                if (sectionTitle) sectionTitle.style.color = isDark ? "#FFFFFF" : "#111827";
+            }
+
+            if (config.headerBgColor) {
+                const header = document.getElementById("mainHeader");
+                if (header) header.style.backgroundColor = config.headerBgColor;
+            }
+
+            if (isSafeImageSrc(config.logoUrl)) {
+                const logoContainer = document.getElementById("logoContainer");
+                logoContainer.innerHTML = "";
+                const logoImg = document.createElement("img");
+                logoImg.src = config.logoUrl;
+                logoImg.alt = "Logo";
+                logoImg.className = "h-10 max-w-[180px] object-contain";
+                logoContainer.appendChild(logoImg);
+            }
+
+            if (config.announcementText) document.getElementById("announcementText").textContent = config.announcementText;
+            if (config.bannerTitle) document.getElementById("bannerTitle").textContent = config.bannerTitle;
+            if (config.bannerSubtitle) document.getElementById("bannerSubtitle").textContent = config.bannerSubtitle;
+            if (isSafeImageSrc(config.bannerImage)) {
+                document.getElementById("bannerImage").src = config.bannerImage;
+            } else {
+                document.getElementById("bannerImage").src = defaultBanner;
+            }
+
+            const phone = sanitizePhone(config.whatsappNumber);
+            document.getElementById("btnWhatsappHeader").href = `https://wa.me/${phone}`;
+
+            if (config.themeColor) {
+                const mainColor = config.themeColor;
+                const highlightText = document.getElementById("brandLogoHighlight");
+                if (highlightText) highlightText.style.color = mainColor;
+
+                document.querySelectorAll(".btn-dinamico-cor").forEach(el => {
+                    el.style.backgroundColor = mainColor;
+                });
+            }
+        }
+
+        function exibirProdutos(produtos, config) {
+            const lista = Array.isArray(produtos) && produtos.length > 0 ? produtos : defaultProducts;
+            const corTema = (config && config.themeColor) || "#D32F2F";
+            const whatsappNum = sanitizePhone(config && config.whatsappNumber);
+
+            const sliderWrapper = document.getElementById("sliderProdutosWrapper");
+            sliderWrapper.innerHTML = "";
+
+            lista.forEach(p => {
+                const slide = document.createElement("div");
+                slide.className = "swiper-slide";
+                slide.appendChild(buildProductCard(p, corTema, whatsappNum, true));
+                sliderWrapper.appendChild(slide);
+            });
+
+            if (swiperInstance) swiperInstance.destroy();
+            swiperInstance = new Swiper(".swiperProdutosTopo", {
+                slidesPerView: 1.3,
+                spaceBetween: 12,
+                autoplay: { delay: 2500, disableOnInteraction: false },
+                pagination: { el: ".swiper-pagination", clickable: true },
+                breakpoints: {
+                    480: { slidesPerView: 2.2, spaceBetween: 15 },
+                    768: { slidesPerView: 3.2, spaceBetween: 20 },
+                    1024: { slidesPerView: 4.2, spaceBetween: 20 }
+                }
+            });
+
+            const grid = document.getElementById("gridProdutos");
+            grid.innerHTML = "";
+
+            lista.forEach(p => {
+                grid.appendChild(buildProductCard(p, corTema, whatsappNum, false));
+            });
+        }
+
+        window.addEventListener("DOMContentLoaded", () => {
+            storeDocRef.onSnapshot((doc) => {
+                if (doc.exists) {
+                    const data = doc.data() || {};
+                    const config = data.config || {};
+                    const produtos = Array.isArray(data.products) ? data.products : defaultProducts;
+                    localStorage.setItem("mesquita_config", JSON.stringify(config));
+                    localStorage.setItem("mesquita_produtos", JSON.stringify(produtos));
+                    aplicarAparencia(config);
+                    exibirProdutos(produtos, config);
+                } else {
+                    const savedC = JSON.parse(localStorage.getItem("mesquita_config") || "{}");
+                    const savedP = JSON.parse(localStorage.getItem("mesquita_produtos") || "null") || defaultProducts;
+                    aplicarAparencia(savedC);
+                    exibirProdutos(savedP, savedC);
+                }
+            }, () => {
+                const savedC = JSON.parse(localStorage.getItem("mesquita_config") || "{}");
+                const savedP = JSON.parse(localStorage.getItem("mesquita_produtos") || "null") || defaultProducts;
+                aplicarAparencia(savedC);
+                exibirProdutos(savedP, savedC);
+            });
+        });
+    </script>
+</body>
+</html>

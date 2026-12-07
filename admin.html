@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel Completo - Mesquita Variedades</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Firebase Compat SDK -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            red: '#D32F2F',
+                            redDark: '#B71C1C',
+                            gold: '#D4AF37',
+                            goldDark: '#AA820A',
+                            dark: '#121212'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        heading: ['Montserrat', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-100 font-sans text-gray-800 flex flex-col min-h-screen">
+
+    <!-- Tela de Bloqueio do Painel -->
+    <div id="authLockScreen" class="fixed inset-0 z-50 bg-gray-950/95 flex items-center justify-center px-4">
+        <div class="w-full max-w-sm bg-gray-900 border border-brand-gold/50 rounded-2xl p-6 text-white shadow-2xl space-y-5">
+            <div class="text-center space-y-2">
+                <div class="w-12 h-12 rounded-full bg-brand-dark border border-brand-gold flex items-center justify-center mx-auto text-brand-gold text-lg">
+                    <i class="fa-solid fa-lock"></i>
+                </div>
+                <h2 class="font-heading font-extrabold text-lg">Acesso ao Super Admin</h2>
+                <p class="text-xs text-gray-400">Digite a senha de acesso para gerenciar a loja.</p>
+            </div>
+
+            <form id="authForm" onsubmit="handleUnlock(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-gray-300 uppercase mb-1">Senha do Painel</label>
+                    <input type="password" id="adminPinInput" required autocomplete="current-password" placeholder="Digite sua senha"
+                        class="w-full px-3 py-2.5 rounded-xl bg-gray-800 border border-gray-700 text-sm text-white focus:outline-none focus:border-brand-gold">
+                </div>
+                <p id="authError" class="hidden text-xs text-red-400 font-semibold">Senha incorreta. Tente novamente.</p>
+                <button type="submit" class="w-full bg-brand-red hover:bg-brand-redDark text-white font-bold py-2.5 rounded-xl text-sm transition">
+                    Entrar no Painel
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Conteúdo Principal do Painel -->
+    <div id="adminApp" class="hidden flex-1 flex flex-col">
+        <header class="bg-gray-900 text-white border-b-2 border-brand-gold sticky top-0 z-40">
+            <div class="container mx-auto px-4 py-3 flex items-center justify-between gap-2">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full bg-brand-dark flex items-center justify-center border border-brand-gold">
+                        <i class="fa-solid fa-sliders text-brand-gold text-sm"></i>
+                    </div>
+                    <div>
+                        <h1 class="font-heading font-extrabold text-base tracking-tight leading-none text-white">
+                            MESQUITA <span class="text-brand-gold">SUPER ADMIN</span>
+                        </h1>
+                        <span class="text-[10px] text-gray-400 block mt-0.5">Sincronizado com Firebase Firestore</span>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <a href="index.html" target="_blank" class="bg-brand-red hover:bg-brand-redDark text-white text-xs font-bold px-3.5 py-2 rounded-lg flex items-center gap-2 transition">
+                        <i class="fa-solid fa-store"></i>
+                        <span>Ver Minha Loja</span>
+                    </a>
+                    <button type="button" onclick="handleLock()" title="Bloquear painel"
+                        class="bg-gray-800 hover:bg-gray-700 text-gray-200 text-xs font-bold px-3 py-2 rounded-lg flex items-center gap-1.5 transition border border-gray-700">
+                        <i class="fa-solid fa-lock"></i>
+                        <span class="hidden sm:inline">Sair</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <div class="container mx-auto px-4 py-8 flex-1">
+            <div class="flex items-center gap-2 border-b border-gray-200 pb-3 mb-6 overflow-x-auto">
+                <button onclick="switchTab('products')" id="tabBtnProducts" class="px-5 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2 transition bg-brand-dark text-white shadow">
+                    <i class="fa-solid fa-boxes-stacked"></i>
+                    <span>Gerenciar Produtos</span>
+                </button>
+                <button onclick="switchTab('design')" id="tabBtnDesign" class="px-5 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2 transition bg-white text-gray-600 hover:bg-gray-50 border border-gray-200">
+                    <i class="fa-solid fa-palette text-brand-gold"></i>
+                    <span>Super Customizador do Frontend</span>
+                </button>
+            </div>
+
+            <!-- Aba 1: Produtos -->
+            <div id="tabProducts" class="space-y-8">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm flex items-center gap-4">
+                        <div class="w-12 h-12 bg-red-50 text-brand-red rounded-xl flex items-center justify-center text-xl">
+                            <i class="fa-solid fa-box"></i>
+                        </div>
+                        <div>
+                            <span class="text-xs font-bold text-gray-400 uppercase">Total de Produtos</span>
+                            <h3 id="statTotalProducts" class="text-2xl font-extrabold text-gray-900">0</h3>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm flex items-center gap-4">
+                        <div class="w-12 h-12 bg-amber-50 text-brand-goldDark rounded-xl flex items-center justify-center text-xl">
+                            <i class="fa-solid fa-wallet"></i>
+                        </div>
+                        <div>
+                            <span class="text-xs font-bold text-gray-400 uppercase">Soma dos Preços</span>
+                            <h3 id="statTotalValue" class="text-2xl font-extrabold text-gray-900">R$ 0,00</h3>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-5 rounded-2xl border border-gray-200 shadow-sm flex items-center gap-4">
+                        <div class="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-xl flex items-center justify-center text-xl">
+                            <i class="fa-solid fa-cloud-arrow-up"></i>
+                        </div>
+                        <div>
+                            <span class="text-xs font-bold text-gray-400 uppercase">Nuvem</span>
+                            <h3 id="statCloudStatus" class="text-lg font-extrabold text-emerald-600">Firestore</h3>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                    <div class="lg:col-span-5 bg-white p-6 rounded-2xl border border-gray-200 shadow-sm h-fit">
+                        <div class="flex items-center justify-between border-b border-gray-100 pb-4 mb-5">
+                            <h2 id="formTitle" class="font-heading font-extrabold text-lg text-gray-900 flex items-center gap-2">
+                                <i class="fa-solid fa-plus-circle text-brand-red"></i> Cadastrar Produto
+                            </h2>
+                            <button id="cancelEditBtn" onclick="resetForm()" class="hidden text-xs text-red-600 hover:underline font-bold">Cancelar Edição</button>
+                        </div>
+
+                        <form id="productForm" onsubmit="handleSaveProduct(event)" class="space-y-4">
+                            <input type="hidden" id="productId">
+                            <input type="hidden" id="productImageData">
+
+                            <div>
+                                <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Nome do Produto *</label>
+                                <input type="text" id="productName" required placeholder="Ex: iPhone 15 Pro Max" class="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm focus:outline-none focus:border-brand-red">
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Preço Atual (R$) *</label>
+                                    <input type="number" step="0.01" min="0" id="productPrice" required placeholder="7499.00" class="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm focus:outline-none focus:border-brand-red">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Preço Antigo (R$)</label>
+                                    <input type="number" step="0.01" min="0" id="productOldPrice" placeholder="8999.00" class="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm focus:outline-none focus:border-brand-red">
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Categoria *</label>
+                                    <select id="productCategory" required class="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm focus:outline-none focus:border-brand-red">
+                                        <option value="iphones">iPhones</option>
+                                        <option value="vapes">Pod & Vapes</option>
+                                        <option value="garrafas">Garrafas & Copos</option>
+                                        <option value="eletronicos">Eletrônicos</option>
+                                        <option value="acessorios">Acessórios</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Selo / Badge</label>
+                                    <input type="text" id="productBadge" placeholder="Ex: -20% OFF" class="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm focus:outline-none focus:border-brand-red">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Foto da Galeria *</label>
+                                <input type="file" id="productImageFile" accept="image/*" onchange="handleFileSelect(event, 'productImageData', 'productPreview', 640, 0.72)"
+                                    class="w-full px-3 py-2 border border-gray-300 rounded-xl text-xs bg-white file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-brand-dark file:text-white hover:file:bg-brand-red cursor-pointer">
+                                <div class="mt-2 flex items-center gap-3">
+                                    <img id="productPreview" src="" alt="Prévia do produto" class="hidden w-16 h-16 object-cover rounded-xl border border-gray-200">
+                                    <span id="productImageStatus" class="text-[11px] text-gray-500">Nenhuma foto selecionada.</span>
+                                </div>
+                            </div>
+
+                            <button type="submit" id="saveBtn" class="w-full bg-brand-dark hover:bg-brand-red text-white font-bold py-3 rounded-xl transition text-sm shadow">
+                                <i class="fa-solid fa-floppy-disk mr-2"></i> Salvar Produto
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="lg:col-span-7 bg-white p-6 rounded-2xl border border-gray-200 shadow-sm flex flex-col">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-gray-100 pb-4 mb-4">
+                            <h2 class="font-heading font-extrabold text-lg text-gray-900 flex items-center gap-2">
+                                <i class="fa-solid fa-boxes-stacked text-brand-gold"></i> Produtos Cadastrados
+                            </h2>
+                            <input type="text" id="searchTable" oninput="renderTable()" placeholder="Buscar..." class="px-3 py-1.5 border border-gray-300 rounded-lg text-xs focus:outline-none focus:border-brand-red">
+                        </div>
+
+                        <div class="overflow-x-auto flex-1">
+                            <table class="w-full text-left text-xs">
+                                <thead>
+                                    <tr class="bg-gray-50 border-b border-gray-200 text-gray-500 font-bold uppercase">
+                                        <th class="p-3">Produto</th>
+                                        <th class="p-3">Categoria</th>
+                                        <th class="p-3">Preço</th>
+                                        <th class="p-3 text-center">Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="productsTableBody" class="divide-y divide-gray-100"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Aba 2: Design -->
+            <div id="tabDesign" class="hidden max-w-4xl mx-auto bg-white p-6 md:p-8 rounded-2xl border border-gray-200 shadow-sm space-y-6">
+                <div class="border-b border-gray-100 pb-4">
+                    <h2 class="font-heading font-extrabold text-xl text-gray-900 flex items-center gap-2">
+                        <i class="fa-solid fa-wand-magic-sparkles text-brand-gold"></i> Personalização Completa do Frontend
+                    </h2>
+                    <p class="text-xs text-gray-500 mt-1">Configure logotipo, fundo, cores principais e estilo visual da loja inteira.</p>
+                </div>
+
+                <form onsubmit="handleSaveDesign(event)" class="space-y-6">
+                    <input type="hidden" id="logoData">
+                    <input type="hidden" id="bannerImageData">
+
+                    <div class="space-y-3">
+                        <h3 class="font-bold text-sm text-gray-800 uppercase tracking-wide border-l-4 border-brand-red pl-2">1. Logotipo da Loja</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-gray-700 mb-1">Logo da Galeria</label>
+                                <input type="file" id="logoFile" accept="image/*" onchange="handleFileSelect(event, 'logoData', 'logoPreview', 360, 0.8)"
+                                    class="w-full px-3 py-2 border border-gray-300 rounded-xl text-xs bg-white file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-brand-dark file:text-white hover:file:bg-brand-red cursor-pointer">
+                                <div class="mt-2 flex items-center gap-3">
+                                    <img id="logoPreview" src="" alt="Prévia do logo" class="hidden h-10 max-w-[140px] object-contain rounded-lg border border-gray-200 p-1">
+                                    <button type="button" onclick="clearLogo()" class="text-[11px] text-red-600 hover:underline font-semibold">Remover logo</button>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-gray-700 mb-1">Número do WhatsApp (Com DDD)</label>
+                                <input type="text" id="whatsappNumber" placeholder="Ex: 5511999999999" 
+                                    class="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm focus:outline-none focus:border-brand-red">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3 pt-4 border-t border-gray-100">
+                        <h3 class="font-bold text-sm text-gray-800 uppercase tracking-wide border-l-4 border-brand-gold pl-2">2. Cores de Fundo & Tema do Site</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-gray-700 mb-1">Cor do Fundo da Página</label>
+                                <select id="bodyBgColor" class="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm focus:outline-none focus:border-brand-red">
+                                    <option value="#F8F9FA">Cinza Claro (Padrão)</option>
+                                    <option value="#FFFFFF">Branco Puro (Clean)</option>
+                                    <option value="#0F172A">Escuro Total (Dark Mode Navy)</option>
+                                    <option value="#121212">Escuro Preto Elegante</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-gray-700 mb-1">Cor do Topo / Header</label>
+                                <select id="headerBgColor" class="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm focus:outline-none focus:border-brand-red">
+                                    <option value="#FFFFFF">Branco Clean</option>
+                                    <option value="#111827">Preto / Escuro</option>
+                                    <option value="#D32F2F">Vermelho Destaque</option>
+                                    <option value="#D4AF37">Dourado VIP</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-gray-700 mb-1">Cor de Destaque (Botões e Badges)</label>
+                                <select id="themeColor" class="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm focus:outline-none focus:border-brand-red">
+                                    <option value="#D32F2F">Vermelho Clássico</option>
+                                    <option value="#D4AF37">Dourado VIP</option>
+                                    <option value="#2563EB">Azul Tecnológico</option>
+                                    <option value="#059669">Verde Esmeralda</option>
+                                    <option value="#7C3AED">Roxo Premium</option>
+                                    <option value="#111827">Preto Minimalista</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3 pt-4 border-t border-gray-100">
+                        <h3 class="font-bold text-sm text-gray-800 uppercase tracking-wide border-l-4 border-emerald-500 pl-2">3. Textos e Banner Principal</h3>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">Texto da Faixa Superior de Anúncios</label>
+                            <input type="text" id="announcementText" placeholder="Ex: Frete Grátis | Parcele em até 12x" 
+                                class="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm focus:outline-none focus:border-brand-red">
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-gray-700 mb-1">Título do Banner Principal</label>
+                                <input type="text" id="bannerTitle" class="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm focus:outline-none focus:border-brand-red">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-gray-700 mb-1">Subtítulo do Banner</label>
+                                <input type="text" id="bannerSubtitle" class="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm focus:outline-none focus:border-brand-red">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">Imagem do Banner da Galeria</label>
+                            <input type="file" id="bannerImageFile" accept="image/*" onchange="handleFileSelect(event, 'bannerImageData', 'bannerPreview', 760, 0.72)"
+                                class="w-full px-3 py-2 border border-gray-300 rounded-xl text-xs bg-white file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-brand-dark file:text-white hover:file:bg-brand-red cursor-pointer">
+                            <div class="mt-2">
+                                <img id="bannerPreview" src="" alt="Prévia do banner" class="hidden w-32 h-20 object-cover rounded-xl border border-gray-200">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-4 border-t border-gray-100 flex justify-end">
+                        <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-3 rounded-xl transition text-sm shadow flex items-center gap-2">
+                            <i class="fa-solid fa-check-double"></i>
+                            <span>Aplicar Alterações na Loja</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "SUA_API_KEY",
+            authDomain: "SEU_PROJETO.firebaseapp.com",
+            projectId: "SEU_PROJECT_ID",
+            storageBucket: "SEU_PROJETO.appspot.com",
+            messagingSenderId: "SEU_SENDER_ID",
+            appId: "SEU_APP_ID"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+        const storeDocRef = db.collection("store").doc("main");
+
+        const ADMIN_PIN = "mesquita2026";
+        const AUTH_KEY = "mesquita_admin_unlocked";
+
+        const defaultProducts = [
+            { id: 1, name: "iPhone 15 Pro Max 256GB Titânio", category: "iphones", price: 7499.00, oldPrice: 8999.00, image: "https://images.unsplash.com/photo-1695048133142-1a20484d2569?auto=format&fit=crop&w=500&q=80", badge: "-16% OFF" },
+            { id: 2, name: "Pod System Premium Vape Dual Mesh", category: "vapes", price: 139.90, oldPrice: 179.90, image: "https://images.unsplash.com/photo-1539185441755-769473a23570?auto=format&fit=crop&w=500&q=80", badge: "Mais Vendido" },
+            { id: 3, name: "Garrafa Térmica Inox Vacuum 1L", category: "garrafas", price: 89.90, oldPrice: 120.00, image: "https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=500&q=80", badge: "Térmica 24h" }
+        ];
+
+        const defaultBannerImage = "https://images.unsplash.com/photo-1695048133142-1a20484d2569?auto=format&fit=crop&w=600&q=80";
+
+        let products = [];
+        let currentConfig = {};
+
+        function sanitizePhone(value) {
+            const digits = String(value || "").replace(/\D/g, "");
+            return digits || "5500000000000";
+        }
+
+        function isSafeImageSrc(src) {
+            if (!src || typeof src !== "string") return false;
+            const trimmed = src.trim();
+            return trimmed.startsWith("https://") || trimmed.startsWith("data:image/");
+        }
+
+        function updateAuthView() {
+            const unlocked = sessionStorage.getItem(AUTH_KEY) === "1";
+            document.getElementById("authLockScreen").classList.toggle("hidden", unlocked);
+            document.getElementById("adminApp").classList.toggle("hidden", !unlocked);
+        }
+
+        function handleUnlock(e) {
+            e.preventDefault();
+            const input = document.getElementById("adminPinInput").value;
+            const errEl = document.getElementById("authError");
+            if (input === ADMIN_PIN) {
+                sessionStorage.setItem(AUTH_KEY, "1");
+                errEl.classList.add("hidden");
+                document.getElementById("adminPinInput").value = "";
+                updateAuthView();
+            } else {
+                errEl.classList.remove("hidden");
+            }
+        }
+
+        function handleLock() {
+            sessionStorage.removeItem(AUTH_KEY);
+            updateAuthView();
+        }
+
+        function setPreview(imgId, src) {
+            const img = document.getElementById(imgId);
+            if (!img) return;
+            if (isSafeImageSrc(src)) {
+                img.src = src;
+                img.classList.remove("hidden");
+            } else {
+                img.src = "";
+                img.classList.add("hidden");
+            }
+        }
+
+        function compressImageFile(file, maxSize, quality, callback) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    let { width, height } = img;
+                    if (width > maxSize || height > maxSize) {
+                        if (width > height) {
+                            height = Math.round((height * maxSize) / width);
+                            width = maxSize;
+                        } else {
+                            width = Math.round((width * maxSize) / height);
+                            height = maxSize;
+                        }
+                    }
+                    const canvas = document.createElement("canvas");
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext("2d");
+                    ctx.drawImage(img, 0, 0, width, height);
+                    callback(canvas.toDataURL("image/jpeg", quality));
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function handleFileSelect(event, hiddenInputId, previewImgId, maxSize = 640, quality = 0.72) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            compressImageFile(file, maxSize, quality, function(base64) {
+                document.getElementById(hiddenInputId).value = base64;
+                setPreview(previewImgId, base64);
+                if (hiddenInputId === "productImageData") {
+                    document.getElementById("productImageStatus").textContent = `Foto selecionada: ${file.name}`;
+                }
+            });
+        }
+
+        function clearLogo() {
+            document.getElementById("logoData").value = "";
+            document.getElementById("logoFile").value = "";
+            setPreview("logoPreview", "");
+        }
+
+        function switchTab(tab) {
+            const tabProducts = document.getElementById("tabProducts");
+            const tabDesign = document.getElementById("tabDesign");
+            const btnP = document.getElementById("tabBtnProducts");
+            const btnD = document.getElementById("tabBtnDesign");
+
+            if (tab === "products") {
+                tabProducts.classList.remove("hidden");
+                tabDesign.classList.add("hidden");
+                btnP.className = "px-5 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2 transition bg-brand-dark text-white shadow";
+                btnD.className = "px-5 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2 transition bg-white text-gray-600 hover:bg-gray-50 border border-gray-200";
+            } else {
+                tabProducts.classList.add("hidden");
+                tabDesign.classList.remove("hidden");
+                btnD.className = "px-5 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2 transition bg-brand-dark text-white shadow";
+                btnP.className = "px-5 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2 transition bg-white text-gray-600 hover:bg-gray-50 border border-gray-200";
+            }
+        }
+
+        function applyDesignToForm(config) {
+            currentConfig = config || {};
+            const logoUrl = isSafeImageSrc(currentConfig.logoUrl) ? currentConfig.logoUrl : "";
+            const bannerImage = isSafeImageSrc(currentConfig.bannerImage) ? currentConfig.bannerImage : defaultBannerImage;
+
+            document.getElementById("logoData").value = logoUrl;
+            setPreview("logoPreview", logoUrl);
+            document.getElementById("bodyBgColor").value = currentConfig.bodyBgColor || "#F8F9FA";
+            document.getElementById("headerBgColor").value = currentConfig.headerBgColor || "#FFFFFF";
+            document.getElementById("themeColor").value = currentConfig.themeColor || "#D32F2F";
+            document.getElementById("whatsappNumber").value = sanitizePhone(currentConfig.whatsappNumber);
+            document.getElementById("announcementText").value = currentConfig.announcementText || "Até 7 dias para devolver | Enviamos para todo o Brasil | Em até 12x no cartão";
+            document.getElementById("bannerTitle").value = currentConfig.bannerTitle || "Variedade Suprema & Preços Imbatíveis";
+            document.getElementById("bannerSubtitle").value = currentConfig.bannerSubtitle || "Linha completa de iPhones, Pods e Vapes, copos térmicos e acessórios eletrônicos premium.";
+            document.getElementById("bannerImageData").value = bannerImage;
+            setPreview("bannerPreview", bannerImage);
+        }
+
+        async function syncStoreToCloud(nextProducts, nextConfig) {
+            const payload = {
+                products: nextProducts,
+                config: nextConfig,
+                updatedAt: new Date().toISOString()
+            };
+            localStorage.setItem("mesquita_produtos", JSON.stringify(nextProducts));
+            localStorage.setItem("mesquita_config", JSON.stringify(nextConfig));
+            await storeDocRef.set(payload, { merge: true });
+        }
+
+        async function loadStoreData() {
+            try {
+                const doc = await storeDocRef.get();
+                if (doc.exists) {
+                    const data = doc.data() || {};
+                    products = Array.isArray(data.products) ? data.products : [...defaultProducts];
+                    applyDesignToForm(data.config || {});
+                } else {
+                    products = [...defaultProducts];
+                    applyDesignToForm({});
+                    await syncStoreToCloud(products, currentConfig);
+                }
+            } catch (err) {
+                const savedP = localStorage.getItem("mesquita_produtos");
+                const savedC = JSON.parse(localStorage.getItem("mesquita_config") || "{}");
+                products = savedP ? JSON.parse(savedP) : [...defaultProducts];
+                applyDesignToForm(savedC);
+            }
+            renderTable();
+            updateStats();
+        }
+
+        async function handleSaveDesign(e) {
+            e.preventDefault();
+            const config = {
+                logoUrl: document.getElementById("logoData").value,
+                bodyBgColor: document.getElementById("bodyBgColor").value,
+                headerBgColor: document.getElementById("headerBgColor").value,
+                themeColor: document.getElementById("themeColor").value,
+                whatsappNumber: sanitizePhone(document.getElementById("whatsappNumber").value),
+                announcementText: document.getElementById("announcementText").value.trim(),
+                bannerTitle: document.getElementById("bannerTitle").value.trim(),
+                bannerSubtitle: document.getElementById("bannerSubtitle").value.trim(),
+                bannerImage: document.getElementById("bannerImageData").value || defaultBannerImage
+            };
+
+            try {
+                await syncStoreToCloud(products, config);
+                currentConfig = config;
+                alert("Aparência salva na nuvem (Firebase) com sucesso!");
+            } catch (err) {
+                alert("Erro ao salvar no Firebase. Verifique se as imagens não estão grandes demais.");
+            }
+        }
+
+        function updateStats() {
+            document.getElementById("statTotalProducts").textContent = products.length;
+            const totalVal = products.reduce((acc, item) => acc + (Number(item.price) || 0), 0);
+            document.getElementById("statTotalValue").textContent = `R$ ${totalVal.toFixed(2).replace(".", ",")}`;
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById("productsTableBody");
+            const search = document.getElementById("searchTable").value.toLowerCase();
+            tbody.innerHTML = "";
+
+            const filtered = products.filter(p =>
+                String(p.name || "").toLowerCase().includes(search) ||
+                String(p.category || "").toLowerCase().includes(search)
+            );
+
+            if (filtered.length === 0) {
+                const emptyRow = document.createElement("tr");
+                const emptyCell = document.createElement("td");
+                emptyCell.colSpan = 4;
+                emptyCell.className = "p-4 text-center text-gray-400";
+                emptyCell.textContent = "Nenhum produto cadastrado.";
+                emptyRow.appendChild(emptyCell);
+                tbody.appendChild(emptyRow);
+                return;
+            }
+
+            filtered.forEach(p => {
+                const tr = document.createElement("tr");
+                tr.className = "hover:bg-gray-50 transition";
+
+                const tdProd = document.createElement("td");
+                tdProd.className = "p-3 flex items-center gap-3";
+
+                const img = document.createElement("img");
+                img.className = "w-10 h-10 object-cover rounded-lg border border-gray-200";
+                img.alt = p.name || "Produto";
+                if (isSafeImageSrc(p.image)) img.src = p.image;
+
+                const spanName = document.createElement("span");
+                spanName.className = "font-bold text-gray-800 line-clamp-1";
+                spanName.textContent = p.name || "";
+
+                tdProd.appendChild(img);
+                tdProd.appendChild(spanName);
+
+                const tdCat = document.createElement("td");
+                tdCat.className = "p-3 uppercase font-semibold text-[10px] text-gray-500";
+                tdCat.textContent = p.category || "";
+
+                const tdPrice = document.createElement("td");
+                tdPrice.className = "p-3 font-extrabold text-brand-red";
+                tdPrice.textContent = `R$ ${(Number(p.price) || 0).toFixed(2).replace(".", ",")}`;
+
+                const tdActions = document.createElement("td");
+                tdActions.className = "p-3 text-center";
+
+                const wrap = document.createElement("div");
+                wrap.className = "flex items-center justify-center gap-2";
+
+                const editBtn = document.createElement("button");
+                editBtn.type = "button";
+                editBtn.className = "w-7 h-7 bg-blue-50 text-blue-600 rounded-lg";
+                editBtn.innerHTML = `<i class="fa-solid fa-pen text-xs"></i>`;
+                editBtn.addEventListener("click", () => editProduct(p.id));
+
+                const delBtn = document.createElement("button");
+                delBtn.type = "button";
+                delBtn.className = "w-7 h-7 bg-red-50 text-red-600 rounded-lg";
+                delBtn.innerHTML = `<i class="fa-solid fa-trash text-xs"></i>`;
+                delBtn.addEventListener("click", () => deleteProduct(p.id));
+
+                wrap.appendChild(editBtn);
+                wrap.appendChild(delBtn);
+                tdActions.appendChild(wrap);
+
+                tr.appendChild(tdProd);
+                tr.appendChild(tdCat);
+                tr.appendChild(tdPrice);
+                tr.appendChild(tdActions);
+                tbody.appendChild(tr);
+            });
+        }
+
+        async function handleSaveProduct(e) {
+            e.preventDefault();
+            const id = document.getElementById("productId").value;
+            const name = document.getElementById("productName").value.trim();
+            const price = parseFloat(document.getElementById("productPrice").value);
+            const oldPriceRaw = document.getElementById("productOldPrice").value;
+            const oldPrice = oldPriceRaw ? parseFloat(oldPriceRaw) : null;
+            const category = document.getElementById("productCategory").value;
+            const badge = document.getElementById("productBadge").value.trim();
+            const image = document.getElementById("productImageData").value;
+
+            if (!isSafeImageSrc(image)) {
+                alert("Selecione uma foto válida da galeria para o produto.");
+                return;
+            }
+
+            const updatedList = [...products];
+            if (id) {
+                const idx = updatedList.findIndex(p => p.id == id);
+                if (idx !== -1) updatedList[idx] = { id: parseInt(id, 10), name, price, oldPrice, category, badge, image };
+            } else {
+                updatedList.unshift({ id: Date.now(), name, price, oldPrice, category, badge, image });
+            }
+
+            try {
+                await syncStoreToCloud(updatedList, currentConfig);
+                products = updatedList;
+                resetForm();
+                renderTable();
+                updateStats();
+                alert("Produto salvo na nuvem (Firebase)!");
+            } catch (err) {
+                alert("Erro ao salvar no Firebase. Tente usar uma foto menor.");
+            }
+        }
+
+        function editProduct(id) {
+            const p = products.find(prod => prod.id === id);
+            if (!p) return;
+            document.getElementById("productId").value = p.id;
+            document.getElementById("productName").value = p.name;
+            document.getElementById("productPrice").value = p.price;
+            document.getElementById("productOldPrice").value = p.oldPrice || "";
+            document.getElementById("productCategory").value = p.category;
+            document.getElementById("productBadge").value = p.badge || "";
+            document.getElementById("productImageData").value = p.image;
+            document.getElementById("productImageFile").value = "";
+            setPreview("productPreview", p.image);
+            document.getElementById("productImageStatus").textContent = "Mantendo foto atual (ou escolha outra na galeria).";
+            document.getElementById("formTitle").innerHTML = `<i class="fa-solid fa-pen text-brand-gold"></i> Editar Produto`;
+            document.getElementById("cancelEditBtn").classList.remove("hidden");
+        }
+
+        function resetForm() {
+            document.getElementById("productForm").reset();
+            document.getElementById("productId").value = "";
+            document.getElementById("productImageData").value = "";
+            setPreview("productPreview", "");
+            document.getElementById("productImageStatus").textContent = "Nenhuma foto selecionada.";
+            document.getElementById("formTitle").innerHTML = `<i class="fa-solid fa-plus-circle text-brand-red"></i> Cadastrar Produto`;
+            document.getElementById("cancelEditBtn").classList.add("hidden");
+        }
+
+        async function deleteProduct(id) {
+            if (confirm("Excluir produto?")) {
+                const updatedList = products.filter(p => p.id !== id);
+                try {
+                    await syncStoreToCloud(updatedList, currentConfig);
+                    products = updatedList;
+                    renderTable();
+                    updateStats();
+                } catch (err) {
+                    alert("Erro ao excluir no Firebase.");
+                }
+            }
+        }
+
+        window.onload = function() {
+            updateAuthView();
+            loadStoreData();
+        };
+    </script>
+</body>
+</html>
