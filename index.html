@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mesquita Variedades | Loja Oficial</title>
+    <title>Loja Oficial</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Montserrat:wght@600;700;800;900&display=swap" rel="stylesheet">
@@ -52,7 +52,7 @@
                     <h1 id="brandLogoText" class="font-heading font-black text-xl tracking-tight text-gray-900 leading-none">
                         MESQUITA <span id="brandLogoHighlight" class="text-red-600">VARIEDADES</span>
                     </h1>
-                    <span class="text-[10px] text-gray-500 font-bold tracking-widest uppercase block mt-0.5">Premium Store</span>
+                    <span id="brandLogoSubtitle" class="text-[10px] text-gray-500 font-bold tracking-widest uppercase block mt-0.5">PREMIUM STORE</span>
                 </div>
             </div>
 
@@ -90,7 +90,7 @@
                 <h3 class="font-heading font-extrabold text-lg sm:text-xl text-white flex items-center gap-2">
                     <i class="fa-solid fa-bolt text-brand-gold animate-bounce"></i> Ofertas em Destaque
                 </h3>
-                <span class="text-xs text-gray-400 font-semibold hidden sm:inline">Deslize &rarr;</span>
+                <span class="text-xs text-gray-400 font-semibold hidden sm:inline">Deslize →</span>
             </div>
 
             <div class="swiper swiperProdutosTopo py-2 px-1">
@@ -108,8 +108,37 @@
         <div id="gridProdutos" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
     </main>
 
-    <footer class="bg-gray-900 text-gray-400 text-xs py-6 text-center border-t border-gray-800">
-        <p>© Mesquita Variedades - Todos os direitos reservados.</p>
+    <!-- Modal de Escolha de Sabor / Opção -->
+    <div id="variantModal" class="fixed inset-0 z-50 hidden bg-black/75 flex items-center justify-center p-4" onclick="closeVariantModal(event)">
+        <div class="bg-white text-gray-900 w-full max-w-md rounded-2xl p-5 shadow-2xl space-y-4" onclick="event.stopPropagation()">
+            <div class="flex items-start justify-between gap-3 border-b border-gray-100 pb-3">
+                <div class="flex items-center gap-3">
+                    <img id="modalProductImg" src="" alt="" class="w-16 h-16 object-cover rounded-xl border border-gray-200">
+                    <div>
+                        <h4 id="modalProductName" class="font-heading font-extrabold text-sm text-gray-900"></h4>
+                        <p id="modalProductPrice" class="font-black text-base text-red-600 mt-0.5"></p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeVariantModal()" class="text-gray-400 hover:text-gray-700 text-lg px-1">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="space-y-2">
+                <label class="block text-xs font-bold uppercase text-gray-700">Escolha o Sabor / Opção:</label>
+                <div id="modalVariantsList" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <a id="modalWhatsappBtn" href="#" target="_blank" rel="noopener noreferrer"
+               class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl text-xs flex items-center justify-center gap-2 transition shadow">
+                <i class="fa-brands fa-whatsapp text-sm"></i>
+                <span>Continuar no WhatsApp</span>
+            </a>
+        </div>
+    </div>
+
+    <footer id="mainFooter" class="bg-gray-900 text-gray-400 text-xs py-6 text-center border-t border-gray-800">
+        <p id="footerText">© Mesquita Variedades - Todos os direitos reservados.</p>
     </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
@@ -128,13 +157,16 @@
         const storeDocRef = db.collection("store").doc("main");
 
         const defaultProducts = [
-            { id: 1, name: "iPhone 15 Pro Max 256GB Titânio", category: "iphones", price: 7499.00, oldPrice: 8999.00, image: "https://images.unsplash.com/photo-1695048133142-1a20484d2569?auto=format&fit=crop&w=500&q=80", badge: "-16% OFF" },
-            { id: 2, name: "Pod System Premium Vape Dual Mesh", category: "vapes", price: 139.90, oldPrice: 179.90, image: "https://images.unsplash.com/photo-1539185441755-769473a23570?auto=format&fit=crop&w=500&q=80", badge: "Mais Vendido" },
-            { id: 3, name: "Garrafa Térmica Inox Vacuum 1L", category: "garrafas", price: 89.90, oldPrice: 120.00, image: "https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=500&q=80", badge: "Térmica 24h" }
+            { id: 1, name: "iPhone 15 Pro Max 256GB Titânio", category: "iphones", price: 7499.00, oldPrice: 8999.00, image: "https://images.unsplash.com/photo-1695048133142-1a20484d2569?auto=format&fit=crop&w=500&q=80", badge: "-16% OFF", variants: [] },
+            { id: 2, name: "Pod System Premium Vape Dual Mesh", category: "vapes", price: 139.90, oldPrice: 179.90, image: "https://images.unsplash.com/photo-1539185441755-769473a23570?auto=format&fit=crop&w=500&q=80", badge: "Mais Vendido", variants: ["Morango", "Menta", "Uva"] },
+            { id: 3, name: "Garrafa Térmica Inox Vacuum 1L", category: "garrafas", price: 89.90, oldPrice: 120.00, image: "https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=500&q=80", badge: "Térmica 24h", variants: [] }
         ];
 
         const defaultBanner = "https://images.unsplash.com/photo-1695048133142-1a20484d2569?auto=format&fit=crop&w=600&q=80";
         let swiperInstance = null;
+        let currentConfig = {};
+        let selectedVariant = "";
+        let activeModalProduct = null;
 
         function sanitizePhone(value) {
             const digits = String(value || "").replace(/\D/g, "");
@@ -151,11 +183,114 @@
             return `R$ ${(Number(val) || 0).toFixed(2).replace(".", ",")}`;
         }
 
+        function isLightColor(hex) {
+            const clean = String(hex || "").replace("#", "");
+            if (clean.length !== 6) return false;
+            const r = parseInt(clean.slice(0, 2), 16);
+            const g = parseInt(clean.slice(2, 4), 16);
+            const b = parseInt(clean.slice(4, 6), 16);
+            const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+            return luminance > 0.6;
+        }
+
+        function buildWhatsappUrl(productName, variant, whatsappNum) {
+            const baseText = `Olá, tenho interesse no produto: ${productName || ""}`;
+            const finalText = variant ? `${baseText} — Opção/Sabor: ${variant}` : baseText;
+            return `https://wa.me/${whatsappNum}?text=${encodeURIComponent(finalText)}`;
+        }
+
+        function updateModalWhatsappLink() {
+            if (!activeModalProduct) return;
+            const whatsappNum = sanitizePhone(currentConfig.whatsappNumber);
+            document.getElementById("modalWhatsappBtn").href = buildWhatsappUrl(
+                activeModalProduct.name,
+                selectedVariant,
+                whatsappNum
+            );
+        }
+
+        function openVariantModal(product) {
+            const variants = Array.isArray(product.variants)
+                ? product.variants.map(v => String(v || "").trim()).filter(Boolean)
+                : [];
+            const whatsappNum = sanitizePhone(currentConfig.whatsappNumber);
+
+            if (variants.length === 0) {
+                window.open(buildWhatsappUrl(product.name, "", whatsappNum), "_blank", "noopener,noreferrer");
+                return;
+            }
+
+            activeModalProduct = product;
+            selectedVariant = variants[0];
+
+            const imgEl = document.getElementById("modalProductImg");
+            if (isSafeImageSrc(product.image)) {
+                imgEl.src = product.image;
+                imgEl.classList.remove("hidden");
+            } else {
+                imgEl.src = "";
+                imgEl.classList.add("hidden");
+            }
+
+            document.getElementById("modalProductName").textContent = product.name || "";
+            document.getElementById("modalProductPrice").textContent = formatBRL(product.price);
+
+            const listEl = document.getElementById("modalVariantsList");
+            listEl.innerHTML = "";
+            const corTema = currentConfig.themeColor || "#D32F2F";
+
+            variants.forEach((variant, index) => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.textContent = variant;
+                const isSelected = index === 0;
+                btn.className = "px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer";
+                if (isSelected) {
+                    btn.style.backgroundColor = corTema;
+                    btn.style.color = "#FFFFFF";
+                    btn.style.borderColor = corTema;
+                } else {
+                    btn.style.backgroundColor = "#F9FAFB";
+                    btn.style.color = "#1F2937";
+                    btn.style.borderColor = "#D1D5DB";
+                }
+
+                btn.addEventListener("click", () => {
+                    selectedVariant = variant;
+                    listEl.querySelectorAll("button").forEach(b => {
+                        b.style.backgroundColor = "#F9FAFB";
+                        b.style.color = "#1F2937";
+                        b.style.borderColor = "#D1D5DB";
+                    });
+                    btn.style.backgroundColor = corTema;
+                    btn.style.color = "#FFFFFF";
+                    btn.style.borderColor = corTema;
+                    updateModalWhatsappLink();
+                });
+
+                listEl.appendChild(btn);
+            });
+
+            updateModalWhatsappLink();
+            document.getElementById("variantModal").classList.remove("hidden");
+        }
+
+        function closeVariantModal() {
+            document.getElementById("variantModal").classList.add("hidden");
+            activeModalProduct = null;
+        }
+
         function buildProductCard(p, corTema, whatsappNum, compact) {
+            const cardBg = (currentConfig && currentConfig.cardBgColor) || "#1F2937";
+            const lightCard = isLightColor(cardBg);
+
             const outer = document.createElement("div");
             outer.className = compact
-                ? "bg-gray-800 border border-gray-700 p-3 rounded-2xl flex flex-col justify-between h-full hover:border-brand-gold transition shadow-lg"
-                : "bg-white rounded-2xl p-4 shadow-sm border border-gray-200 flex flex-col justify-between hover:shadow-md transition";
+                ? "p-3 rounded-2xl flex flex-col justify-between h-full transition shadow-lg border cursor-pointer"
+                : "rounded-2xl p-4 shadow-sm flex flex-col justify-between hover:shadow-md transition border cursor-pointer";
+            outer.style.backgroundColor = cardBg;
+            outer.style.borderColor = lightCard ? "#E5E7EB" : "#374151";
+            outer.addEventListener("click", () => openVariantModal(p));
 
             const top = document.createElement("div");
             const imgWrap = document.createElement("div");
@@ -179,21 +314,24 @@
 
             const title = document.createElement("h4");
             title.className = compact
-                ? "font-bold text-xs text-white mb-1 line-clamp-1"
-                : "font-bold text-sm text-gray-900 mb-1 line-clamp-2";
+                ? "font-bold text-xs mb-1 line-clamp-1"
+                : "font-bold text-sm mb-1 line-clamp-2";
+            title.style.color = lightCard ? "#111827" : "#FFFFFF";
             title.textContent = p.name || "";
 
             const prices = document.createElement("div");
             prices.className = compact ? "flex items-baseline gap-2 mb-2" : "flex items-baseline gap-2 mb-3";
 
             const priceNow = document.createElement("span");
-            priceNow.className = compact ? "font-black text-sm text-brand-gold" : "font-black text-lg text-gray-900";
+            priceNow.className = compact ? "font-black text-sm" : "font-black text-lg";
+            priceNow.style.color = lightCard ? "#111827" : "#D4AF37";
             priceNow.textContent = formatBRL(p.price);
             prices.appendChild(priceNow);
 
             if (p.oldPrice) {
                 const oldP = document.createElement("span");
-                oldP.className = compact ? "text-[10px] text-gray-400 line-through" : "text-xs text-gray-400 line-through";
+                oldP.className = compact ? "text-[10px] line-through" : "text-xs line-through";
+                oldP.style.color = lightCard ? "#6B7280" : "#9CA3AF";
                 oldP.textContent = formatBRL(p.oldPrice);
                 prices.appendChild(oldP);
             }
@@ -202,8 +340,12 @@
             top.appendChild(title);
             top.appendChild(prices);
 
+            const variants = Array.isArray(p.variants)
+                ? p.variants.map(v => String(v || "").trim()).filter(Boolean)
+                : [];
+
             const cta = document.createElement("a");
-            cta.href = `https://wa.me/${whatsappNum}?text=${encodeURIComponent(`Olá, tenho interesse no produto: ${p.name || ""}`)}`;
+            cta.href = buildWhatsappUrl(p.name, "", whatsappNum);
             cta.target = "_blank";
             cta.rel = "noopener noreferrer";
             cta.className = compact
@@ -213,8 +355,20 @@
             cta.innerHTML = `<i class="fa-brands fa-whatsapp ${compact ? "text-xs" : "text-sm"}"></i>`;
 
             const ctaLabel = document.createElement("span");
-            ctaLabel.textContent = compact ? "Comprar" : "Comprar Agora";
+            ctaLabel.textContent = variants.length > 0
+                ? (compact ? "Escolher / Comprar" : "Escolher Sabor / Comprar")
+                : (compact ? "Comprar" : "Comprar Agora");
             cta.appendChild(ctaLabel);
+
+            cta.addEventListener("click", (e) => {
+                if (variants.length > 0) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    openVariantModal(p);
+                } else {
+                    e.stopPropagation();
+                }
+            });
 
             outer.appendChild(top);
             outer.appendChild(cta);
@@ -222,44 +376,61 @@
         }
 
         function aplicarAparencia(config) {
-            if (!config) return;
+            currentConfig = config || {};
 
-            if (config.bodyBgColor) {
-                document.body.style.backgroundColor = config.bodyBgColor;
-                const isDark = config.bodyBgColor === "#0F172A" || config.bodyBgColor === "#121212";
+            const brandName = (currentConfig.brandName || "MESQUITA VARIEDADES").trim();
+            const brandSubtitle = (currentConfig.brandSubtitle || "PREMIUM STORE").trim();
+            document.title = `${brandName} | Loja Oficial`;
+
+            if (currentConfig.bodyBgColor) {
+                document.body.style.backgroundColor = currentConfig.bodyBgColor;
+                const isDark = currentConfig.bodyBgColor === "#0F172A" || currentConfig.bodyBgColor === "#121212";
                 const sectionTitle = document.getElementById("sectionTitle");
                 if (sectionTitle) sectionTitle.style.color = isDark ? "#FFFFFF" : "#111827";
             }
 
-            if (config.headerBgColor) {
+            if (currentConfig.headerBgColor) {
                 const header = document.getElementById("mainHeader");
-                if (header) header.style.backgroundColor = config.headerBgColor;
+                if (header) header.style.backgroundColor = currentConfig.headerBgColor;
             }
 
-            if (isSafeImageSrc(config.logoUrl)) {
-                const logoContainer = document.getElementById("logoContainer");
+            const logoContainer = document.getElementById("logoContainer");
+            if (isSafeImageSrc(currentConfig.logoUrl)) {
                 logoContainer.innerHTML = "";
                 const logoImg = document.createElement("img");
-                logoImg.src = config.logoUrl;
-                logoImg.alt = "Logo";
+                logoImg.src = currentConfig.logoUrl;
+                logoImg.alt = brandName;
                 logoImg.className = "h-10 max-w-[180px] object-contain";
                 logoContainer.appendChild(logoImg);
+            } else {
+                const darkHeader = currentConfig.headerBgColor === "#111827" || currentConfig.headerBgColor === "#D32F2F";
+                const parts = brandName.split(" ");
+                const firstPart = parts[0] || brandName;
+                const restPart = parts.slice(1).join(" ");
+                logoContainer.innerHTML = `
+                    <div>
+                        <h1 id="brandLogoText" class="font-heading font-black text-xl tracking-tight leading-none" style="color: ${darkHeader ? "#FFFFFF" : "#111827"}">
+                            ${firstPart} <span id="brandLogoHighlight" style="color: ${currentConfig.themeColor || "#D32F2F"}">${restPart}</span>
+                        </h1>
+                        <span id="brandLogoSubtitle" class="text-[10px] font-bold tracking-widest uppercase block mt-0.5" style="color: ${darkHeader ? "#E5E7EB" : "#6B7280"}">${brandSubtitle}</span>
+                    </div>
+                `;
             }
 
-            if (config.announcementText) document.getElementById("announcementText").textContent = config.announcementText;
-            if (config.bannerTitle) document.getElementById("bannerTitle").textContent = config.bannerTitle;
-            if (config.bannerSubtitle) document.getElementById("bannerSubtitle").textContent = config.bannerSubtitle;
-            if (isSafeImageSrc(config.bannerImage)) {
-                document.getElementById("bannerImage").src = config.bannerImage;
+            if (currentConfig.announcementText) document.getElementById("announcementText").textContent = currentConfig.announcementText;
+            if (currentConfig.bannerTitle) document.getElementById("bannerTitle").textContent = currentConfig.bannerTitle;
+            if (currentConfig.bannerSubtitle) document.getElementById("bannerSubtitle").textContent = currentConfig.bannerSubtitle;
+            if (isSafeImageSrc(currentConfig.bannerImage)) {
+                document.getElementById("bannerImage").src = currentConfig.bannerImage;
             } else {
                 document.getElementById("bannerImage").src = defaultBanner;
             }
 
-            const phone = sanitizePhone(config.whatsappNumber);
+            const phone = sanitizePhone(currentConfig.whatsappNumber);
             document.getElementById("btnWhatsappHeader").href = `https://wa.me/${phone}`;
 
-            if (config.themeColor) {
-                const mainColor = config.themeColor;
+            if (currentConfig.themeColor) {
+                const mainColor = currentConfig.themeColor;
                 const highlightText = document.getElementById("brandLogoHighlight");
                 if (highlightText) highlightText.style.color = mainColor;
 
@@ -267,6 +438,9 @@
                     el.style.backgroundColor = mainColor;
                 });
             }
+
+            const footerText = document.getElementById("footerText");
+            if (footerText) footerText.textContent = `© ${brandName} - Todos os direitos reservados.`;
         }
 
         function exibirProdutos(produtos, config) {
