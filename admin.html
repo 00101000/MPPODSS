@@ -184,6 +184,12 @@
                             </div>
 
                             <div>
+                                <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Sabores / Opções (separar por vírgula)</label>
+                                <input type="text" id="productVariants" placeholder="Ex: Morango, Menta, Uva, Melancia" class="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm focus:outline-none focus:border-brand-red">
+                                <span class="text-[11px] text-gray-400 block mt-1">Se preencher, ao clicar no produto na loja o cliente escolhe o sabor antes de ir ao WhatsApp.</span>
+                            </div>
+
+                            <div>
                                 <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Foto da Galeria *</label>
                                 <input type="file" id="productImageFile" accept="image/*" onchange="handleFileSelect(event, 'productImageData', 'productPreview', 640, 0.72)"
                                     class="w-full px-3 py-2 border border-gray-300 rounded-xl text-xs bg-white file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-brand-dark file:text-white hover:file:bg-brand-red cursor-pointer">
@@ -230,7 +236,7 @@
                     <h2 class="font-heading font-extrabold text-xl text-gray-900 flex items-center gap-2">
                         <i class="fa-solid fa-wand-magic-sparkles text-brand-gold"></i> Personalização Completa do Frontend
                     </h2>
-                    <p class="text-xs text-gray-500 mt-1">Configure logotipo, fundo, cores principais e estilo visual da loja inteira.</p>
+                    <p class="text-xs text-gray-500 mt-1">Configure nome da loja, logotipo, cores dos quadrados, fundo e banner.</p>
                 </div>
 
                 <form onsubmit="handleSaveDesign(event)" class="space-y-6">
@@ -238,15 +244,28 @@
                     <input type="hidden" id="bannerImageData">
 
                     <div class="space-y-3">
-                        <h3 class="font-bold text-sm text-gray-800 uppercase tracking-wide border-l-4 border-brand-red pl-2">1. Logotipo da Loja</h3>
+                        <h3 class="font-bold text-sm text-gray-800 uppercase tracking-wide border-l-4 border-brand-red pl-2">1. Nome, Logotipo e WhatsApp</h3>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
-                                <label class="block text-xs font-bold text-gray-700 mb-1">Logo da Galeria</label>
+                                <label class="block text-xs font-bold text-gray-700 mb-1">Nome Principal no Topo</label>
+                                <input type="text" id="brandNameInput" placeholder="Ex: MPPODS"
+                                    class="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm focus:outline-none focus:border-brand-red">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-gray-700 mb-1">Subtítulo / Tagline no Topo</label>
+                                <input type="text" id="brandSubtitleInput" placeholder="Ex: PREMIUM STORE"
+                                    class="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm focus:outline-none focus:border-brand-red">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-gray-700 mb-1">Logo da Galeria (opcional)</label>
                                 <input type="file" id="logoFile" accept="image/*" onchange="handleFileSelect(event, 'logoData', 'logoPreview', 360, 0.8)"
                                     class="w-full px-3 py-2 border border-gray-300 rounded-xl text-xs bg-white file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-brand-dark file:text-white hover:file:bg-brand-red cursor-pointer">
                                 <div class="mt-2 flex items-center gap-3">
                                     <img id="logoPreview" src="" alt="Prévia do logo" class="hidden h-10 max-w-[140px] object-contain rounded-lg border border-gray-200 p-1">
-                                    <button type="button" onclick="clearLogo()" class="text-[11px] text-red-600 hover:underline font-semibold">Remover logo</button>
+                                    <button type="button" onclick="clearLogo()" class="text-[11px] text-red-600 hover:underline font-semibold">Remover logo (usar texto)</button>
                                 </div>
                             </div>
                             <div>
@@ -258,8 +277,18 @@
                     </div>
 
                     <div class="space-y-3 pt-4 border-t border-gray-100">
-                        <h3 class="font-bold text-sm text-gray-800 uppercase tracking-wide border-l-4 border-brand-gold pl-2">2. Cores de Fundo & Tema do Site</h3>
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <h3 class="font-bold text-sm text-gray-800 uppercase tracking-wide border-l-4 border-brand-gold pl-2">2. Cores dos Quadrados, Fundo & Tema</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-gray-700 mb-1">Cor dos Quadrados dos Produtos</label>
+                                <select id="cardBgColor" class="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm focus:outline-none focus:border-brand-red">
+                                    <option value="#1F2937">Cinza Escuro (Padrão Topo)</option>
+                                    <option value="#FFFFFF">Branco (Padrão Catálogo)</option>
+                                    <option value="#111827">Preto Fosco</option>
+                                    <option value="#0F172A">Azul Escuro Navy</option>
+                                    <option value="#F3F4F6">Cinza Claro Suave</option>
+                                </select>
+                            </div>
                             <div>
                                 <label class="block text-xs font-bold text-gray-700 mb-1">Cor do Fundo da Página</label>
                                 <select id="bodyBgColor" class="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm focus:outline-none focus:border-brand-red">
@@ -279,7 +308,7 @@
                                 </select>
                             </div>
                             <div>
-                                <label class="block text-xs font-bold text-gray-700 mb-1">Cor de Destaque (Botões e Badges)</label>
+                                <label class="block text-xs font-bold text-gray-700 mb-1">Cor de Destaque (Botões)</label>
                                 <select id="themeColor" class="w-full px-3 py-2 border border-gray-300 rounded-xl text-sm focus:outline-none focus:border-brand-red">
                                     <option value="#D32F2F">Vermelho Clássico</option>
                                     <option value="#D4AF37">Dourado VIP</option>
@@ -348,9 +377,9 @@
         const AUTH_KEY = "mesquita_admin_unlocked";
 
         const defaultProducts = [
-            { id: 1, name: "iPhone 15 Pro Max 256GB Titânio", category: "iphones", price: 7499.00, oldPrice: 8999.00, image: "https://images.unsplash.com/photo-1695048133142-1a20484d2569?auto=format&fit=crop&w=500&q=80", badge: "-16% OFF" },
-            { id: 2, name: "Pod System Premium Vape Dual Mesh", category: "vapes", price: 139.90, oldPrice: 179.90, image: "https://images.unsplash.com/photo-1539185441755-769473a23570?auto=format&fit=crop&w=500&q=80", badge: "Mais Vendido" },
-            { id: 3, name: "Garrafa Térmica Inox Vacuum 1L", category: "garrafas", price: 89.90, oldPrice: 120.00, image: "https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=500&q=80", badge: "Térmica 24h" }
+            { id: 1, name: "iPhone 15 Pro Max 256GB Titânio", category: "iphones", price: 7499.00, oldPrice: 8999.00, image: "https://images.unsplash.com/photo-1695048133142-1a20484d2569?auto=format&fit=crop&w=500&q=80", badge: "-16% OFF", variants: [] },
+            { id: 2, name: "Pod System Premium Vape Dual Mesh", category: "vapes", price: 139.90, oldPrice: 179.90, image: "https://images.unsplash.com/photo-1539185441755-769473a23570?auto=format&fit=crop&w=500&q=80", badge: "Mais Vendido", variants: ["Morango", "Menta", "Uva"] },
+            { id: 3, name: "Garrafa Térmica Inox Vacuum 1L", category: "garrafas", price: 89.90, oldPrice: 120.00, image: "https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=500&q=80", badge: "Térmica 24h", variants: [] }
         ];
 
         const defaultBannerImage = "https://images.unsplash.com/photo-1695048133142-1a20484d2569?auto=format&fit=crop&w=600&q=80";
@@ -367,6 +396,16 @@
             if (!src || typeof src !== "string") return false;
             const trimmed = src.trim();
             return trimmed.startsWith("https://") || trimmed.startsWith("data:image/");
+        }
+
+        function parseVariants(raw) {
+            if (Array.isArray(raw)) {
+                return raw.map(v => String(v || "").trim()).filter(Boolean);
+            }
+            if (typeof raw === "string") {
+                return raw.split(",").map(v => v.trim()).filter(Boolean);
+            }
+            return [];
         }
 
         function updateAuthView() {
@@ -475,8 +514,11 @@
             const logoUrl = isSafeImageSrc(currentConfig.logoUrl) ? currentConfig.logoUrl : "";
             const bannerImage = isSafeImageSrc(currentConfig.bannerImage) ? currentConfig.bannerImage : defaultBannerImage;
 
+            document.getElementById("brandNameInput").value = currentConfig.brandName || "MESQUITA VARIEDADES";
+            document.getElementById("brandSubtitleInput").value = currentConfig.brandSubtitle || "PREMIUM STORE";
             document.getElementById("logoData").value = logoUrl;
             setPreview("logoPreview", logoUrl);
+            document.getElementById("cardBgColor").value = currentConfig.cardBgColor || "#1F2937";
             document.getElementById("bodyBgColor").value = currentConfig.bodyBgColor || "#F8F9FA";
             document.getElementById("headerBgColor").value = currentConfig.headerBgColor || "#FFFFFF";
             document.getElementById("themeColor").value = currentConfig.themeColor || "#D32F2F";
@@ -524,7 +566,10 @@
         async function handleSaveDesign(e) {
             e.preventDefault();
             const config = {
+                brandName: document.getElementById("brandNameInput").value.trim() || "MESQUITA VARIEDADES",
+                brandSubtitle: document.getElementById("brandSubtitleInput").value.trim() || "PREMIUM STORE",
                 logoUrl: document.getElementById("logoData").value,
+                cardBgColor: document.getElementById("cardBgColor").value,
                 bodyBgColor: document.getElementById("bodyBgColor").value,
                 headerBgColor: document.getElementById("headerBgColor").value,
                 themeColor: document.getElementById("themeColor").value,
@@ -637,6 +682,7 @@
             const oldPrice = oldPriceRaw ? parseFloat(oldPriceRaw) : null;
             const category = document.getElementById("productCategory").value;
             const badge = document.getElementById("productBadge").value.trim();
+            const variants = parseVariants(document.getElementById("productVariants").value);
             const image = document.getElementById("productImageData").value;
 
             if (!isSafeImageSrc(image)) {
@@ -647,9 +693,9 @@
             const updatedList = [...products];
             if (id) {
                 const idx = updatedList.findIndex(p => p.id == id);
-                if (idx !== -1) updatedList[idx] = { id: parseInt(id, 10), name, price, oldPrice, category, badge, image };
+                if (idx !== -1) updatedList[idx] = { id: parseInt(id, 10), name, price, oldPrice, category, badge, variants, image };
             } else {
-                updatedList.unshift({ id: Date.now(), name, price, oldPrice, category, badge, image });
+                updatedList.unshift({ id: Date.now(), name, price, oldPrice, category, badge, variants, image });
             }
 
             try {
@@ -673,6 +719,7 @@
             document.getElementById("productOldPrice").value = p.oldPrice || "";
             document.getElementById("productCategory").value = p.category;
             document.getElementById("productBadge").value = p.badge || "";
+            document.getElementById("productVariants").value = parseVariants(p.variants).join(", ");
             document.getElementById("productImageData").value = p.image;
             document.getElementById("productImageFile").value = "";
             setPreview("productPreview", p.image);
@@ -684,6 +731,7 @@
         function resetForm() {
             document.getElementById("productForm").reset();
             document.getElementById("productId").value = "";
+            document.getElementById("productVariants").value = "";
             document.getElementById("productImageData").value = "";
             setPreview("productPreview", "");
             document.getElementById("productImageStatus").textContent = "Nenhuma foto selecionada.";
